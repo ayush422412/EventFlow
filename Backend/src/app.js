@@ -1,21 +1,46 @@
 
 import express from "express";
+import mongoose from "mongoose";
 
+import authRoutes from "./routes/authRoutes.js";
 import errorMiddleware from "./middlewares/errorMiddleware.js";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
 
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
+app.use(cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true
+}));
+
 
 // Health check
 app.get("/api/v1/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "EventFlow API is running"
+    const databaseStatus =
+        mongoose.connection.readyState === 1
+            ? "connected"
+            : "disconnected";
+
+    const isHealthy = databaseStatus === "connected";
+
+    res.status(isHealthy ? 200 : 503).json({
+        success: isHealthy,
+        application: "EventFlow",
+        status: isHealthy ? "healthy" : "unhealthy",
+        services: {
+            database: databaseStatus
+        }
     });
 });
 
-// Centralized error middleware
+// Authentication routes
+app.use("/api/v1/auth", authRoutes);
+
+// Error handling
 app.use(errorMiddleware);
 
 export default app;
