@@ -72,7 +72,63 @@ const loginUserService = async (userData) => {
     };
 };
 
-export { registerUserService, loginUserService };
+
+
+const updateProfileService = async (userId, updateData) => {
+    const { name, email } = updateData;
+
+    const updates = {};
+
+    if (name !== undefined) {
+        if (!name.trim()) {
+            throw new ApiError(400, "Name cannot be empty");
+        }
+
+        updates.name = name.trim();
+    }
+
+    if (email !== undefined) {
+        if (!email.trim()) {
+            throw new ApiError(400, "Email cannot be empty");
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail,
+            _id: { $ne: userId }
+        });
+
+        if (existingUser) {
+            throw new ApiError(409, "Email already registered");
+        }
+
+        updates.email = normalizedEmail;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new ApiError(400, "No valid fields provided");
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+        userId,
+        { $set: updates },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
+
+    if (!updatedUser) {
+        throw new ApiError(404, "User not found");
+    }
+
+    return updatedUser;
+};
+
+
+
+export { registerUserService, loginUserService,updateProfileService };
 
 
 
