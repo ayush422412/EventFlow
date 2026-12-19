@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes.js";
 import errorMiddleware from "./middlewares/errorMiddleware.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import projectRoutes from "./routes/projectRoutes.js";
 
 
 const app = express();
@@ -39,6 +40,7 @@ app.get("/api/v1/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/projects", projectRoutes);
 
 // Error handling
 app.use(errorMiddleware);

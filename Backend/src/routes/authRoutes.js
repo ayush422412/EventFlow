@@ -1,13 +1,13 @@
 
 import express from "express";
 
-import { registerUser,loginUser,getProfile,logoutUser,updateProfile } from "../controllers/authController.js";
+  import { registerUser,loginUser,getProfile,logoutUser,updateProfile ,updateProject} from "../controllers/authController.js";
 import protect from "../middlewares/authMiddleware.js";
 import validate from "../middlewares/validate.js";
 import {
   registerSchema,
   loginSchema,
-  updateProfileSchema
+  updateProfileSchema,
 } from "../validators/authValidator.js";
 
 
@@ -32,6 +32,7 @@ router.patch(
   validate(updateProfileSchema),
   updateProfile
 );
+router.patch("/:id", protect, updateProject);
 
 
 export default router;
