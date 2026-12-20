@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock } from "lucide-react";
+import { toast } from "react-hot-toast";
+
 import AuthLayout from "../components/auth/AuthLayout";
+import { useRegisterMutation } from "../features/auth/authApi";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -10,6 +13,9 @@ function Register() {
     password: "",
   });
 
+  const [register, { isLoading }] = useRegisterMutation();
+  const navigate = useNavigate();
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -17,10 +23,19 @@ function Register() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Registration form data:", formData);
+    try {
+      await register(formData).unwrap();
+
+      toast.success("Account created successfully!");
+      navigate("/login");
+    } catch (error) {
+      toast.error(
+        error?.data?.message || "Registration failed. Please try again."
+      );
+    }
   };
 
   return (
@@ -45,7 +60,7 @@ function Register() {
               onChange={handleChange}
               placeholder="Your name"
               required
-              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500"
             />
           </div>
         </div>
@@ -65,7 +80,7 @@ function Register() {
               onChange={handleChange}
               placeholder="you@example.com"
               required
-              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500"
             />
           </div>
         </div>
@@ -86,23 +101,24 @@ function Register() {
               placeholder="Create a password"
               minLength={8}
               required
-              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-indigo-500"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 transition"
+          disabled={isLoading}
+          className="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          Create account
+          {isLoading ? "Creating account..." : "Create account"}
         </button>
 
       </form>
 
       <p className="mt-8 text-center text-sm text-slate-500">
         Already have an account?{" "}
-        <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
+        <Link to="/login" className="font-semibold text-indigo-600">
           Sign in
         </Link>
       </p>
