@@ -32,13 +32,12 @@ function Login() {
     try {
       const response = await login(formData).unwrap();
 
-      // Adjust this field if your backend response differs.
-      const user = response.user;
+      const user = response.data.user;
 
       dispatch(setUser(user));
 
       toast.success("Login successful!");
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.error(
         error?.data?.message || "Login failed. Please try again."

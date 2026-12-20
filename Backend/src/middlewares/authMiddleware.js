@@ -5,16 +5,14 @@ import ApiError from "../utils/ApiError.js";
 
 const protect = async (req, res, next) => {
     try {
-        // Get authorization header
-        const authHeader = req.headers.authorization;
+        const header = req.headers.authorization;
+        const token = header?.startsWith("Bearer ")
+            ? header.slice(7)
+            : req.cookies?.eventflow_token;
 
-        // Check whether token exists
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        if (!token) {
             throw new ApiError(401, "Not authorized, token missing");
         }
-
-        // Extract token
-        const token = authHeader.split(" ")[1];
 
         // Verify token
         const decoded = jwt.verify(
