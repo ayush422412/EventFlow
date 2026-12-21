@@ -1,4 +1,4 @@
-import {registerUserService, loginUserService,updateProfileService} from "../services/authService.js";
+import {registerUserService, loginUserService,updateProfileService} from "../services/auth.service.js";
 
 const registerUser = async (req, res, next) => {
   try {

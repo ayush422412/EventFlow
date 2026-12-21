@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { FolderKanban, Plus, Search } from "lucide-react";
 import { Link } from "react-router-dom";
-import ProjectForm from "../components/dashboard/ProjectForm";
-import { projectApi } from "../services/projectApi";
+import ProjectForm from "../components/dashboard/projectForm.component";
+import { projectApi } from "../services/project.api";
 
 export default function Dashboard({ all = false }) {
   const user = useSelector((state) => state.auth.user);

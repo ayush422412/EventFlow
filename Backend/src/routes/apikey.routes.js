@@ -4,9 +4,9 @@ import {
   createApiKeyController,
   getProjectApiKeysController,
   revokeApiKeyController,
-} from "../controllers/apiKeyController.js";
+} from "../controllers/apiKey.controller.js";
 
-import protect from "../middlewares/authMiddleware.js";
+import protect from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 

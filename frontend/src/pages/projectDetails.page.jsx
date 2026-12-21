@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { projectApi } from "../services/projectApi";
-import Modal from "../components/dashboard/Modal";
-import ProjectForm from "../components/dashboard/ProjectForm";
+import { projectApi } from "../services/project.api";
+import Modal from "../components/dashboard/modal.component";
+import ProjectForm from "../components/dashboard/projectForm.component";
 
 export default function ProjectDetails() {
   const { id } = useParams();

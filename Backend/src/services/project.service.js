@@ -1,5 +1,5 @@
-import Project from "../models/Project.js";
-import ApiError from "../utils/ApiError.js";
+import Project from "../models/project.model.js";
+import ApiError from "../utils/apiError.util.js";
 
 export const createProjectService = async (userId, projectData) => {
   const { name, description } = projectData;

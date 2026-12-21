@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { useUpdateProfileMutation } from "../features/auth/authApi";
-import { setUser } from "../features/auth/authSlice";
+import { useUpdateProfileMutation } from "../features/auth/auth.api";
+import { setUser } from "../features/auth/auth.slice";
 
 export default function Profile() {
   const user = useSelector((state) => state.auth.user);

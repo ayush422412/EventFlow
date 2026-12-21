@@ -1,5 +1,5 @@
 import { createProjectService , getUserProjectsService,getSingleProjectService
-  ,updateProjectService , deleteProjectService} from "../services/projectService.js";
+  ,updateProjectService , deleteProjectService} from "../services/project.service.js";
 
 export const createProject = async (req, res, next) => {
   try {

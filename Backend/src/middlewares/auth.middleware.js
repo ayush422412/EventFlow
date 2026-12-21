@@ -1,7 +1,7 @@
 
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
-import ApiError from "../utils/ApiError.js";
+import User from "../models/user.model.js";
+import ApiError from "../utils/apiError.util.js";
 
 const protect = async (req, res, next) => {
     try {
