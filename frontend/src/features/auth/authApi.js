@@ -25,6 +25,10 @@ export const authApi = api.injectEndpoints({
       }),
     }),
 
+    updateProfile: builder.mutation({
+      query: (body) => ({ url: "/auth/profile", method: "PATCH", body }),
+    }),
+
     getProfile: builder.query({
       query: () => "/auth/profile",
     }),
@@ -35,5 +39,6 @@ export const {
   useRegisterMutation,
   useLoginMutation,
   useLogoutMutation,
+  useUpdateProfileMutation,
   useGetProfileQuery,
 } = authApi;

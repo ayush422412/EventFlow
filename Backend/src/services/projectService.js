@@ -92,3 +92,17 @@ export const updateProjectService = async (
 
   return updatedProject;
 };
+
+
+export const deleteProjectService = async (projectId, userId) => {
+  const deletedProject = await Project.findOneAndDelete({
+    _id: projectId,
+    owner: userId
+  });
+
+  if (!deletedProject) {
+    throw new ApiError(404, "Project not found");
+  }
+
+  return deletedProject;
+};

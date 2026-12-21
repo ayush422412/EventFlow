@@ -1,5 +1,5 @@
 import { createProjectService , getUserProjectsService,getSingleProjectService
-  ,updateProjectService } from "../services/projectService.js";
+  ,updateProjectService , deleteProjectService} from "../services/projectService.js";
 
 export const createProject = async (req, res, next) => {
   try {
@@ -66,6 +66,24 @@ export const updateProject = async (req, res, next) => {
       success: true,
       message: "Project updated successfully",
       data: updatedProject
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+  
+export const deleteProject = async (req, res, next) => {
+  try {
+    await deleteProjectService(
+      req.params.id,
+      req.user._id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Project deleted successfully"
     });
 
   } catch (error) {

@@ -6,6 +6,9 @@ import { useGetProfileQuery } from "./features/auth/authApi";
 import { setUser } from "./features/auth/authSlice";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import DashboardLayout from "./components/dashboard/DashboardLayout";
+import ProjectDetails from "./pages/ProjectDetails";
+import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 
 function App() {
@@ -44,7 +47,12 @@ function App() {
       <Routes>
         <Route path="/login" element={user ? home : <Login />} />
         <Route path="/register" element={user ? home : <Register />} />
-        <Route path="/dashboard" element={user ? <Dashboard /> : home} />
+        <Route path="/dashboard" element={user ? <DashboardLayout user={user} /> : home}>
+          <Route index element={<Dashboard />} />
+          <Route path="projects" element={<Dashboard all />} />
+          <Route path="projects/:id" element={<ProjectDetails />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
         <Route path="*" element={home} />
       </Routes>
     </>
