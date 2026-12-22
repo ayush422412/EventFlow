@@ -17,6 +17,6 @@ export const api = createApi({
     }
     return result;
   },
-  tagTypes: ["User", "Project"],
+  tagTypes: ["User", "Project", "ApiKey"],
   endpoints: () => ({}),
 });

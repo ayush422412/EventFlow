@@ -8,6 +8,7 @@ import Login from "./pages/login.page";
 import Register from "./pages/register.page";
 import DashboardLayout from "./components/dashboard/dashboard.layout";
 import ProjectDetails from "./pages/projectDetails.page";
+import ApiKeys from "./pages/apiKeys.page";
 import Profile from "./pages/profile.page";
 import Dashboard from "./pages/dashboard.page";
 
@@ -51,6 +52,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<Dashboard all />} />
           <Route path="projects/:id" element={<ProjectDetails />} />
+          <Route path="projects/:id/api-keys" element={<ApiKeys />} />
           <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="*" element={home} />

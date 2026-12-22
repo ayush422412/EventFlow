@@ -1,7 +1,7 @@
 import {
   createApiKey,
   getProjectApiKeys,
-  revokeApiKey} from "./services/apiKey.service.js"
+  revokeApiKey} from "../services/apiKey.service.js"
 
 // Generate API key
 export const createApiKeyController = async (req, res, next) => {
