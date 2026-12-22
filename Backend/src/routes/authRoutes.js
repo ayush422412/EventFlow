@@ -1,7 +1,7 @@
 
 import express from "express";
 
-  import { registerUser,loginUser,getProfile,logoutUser,updateProfile ,updateProject} from "../controllers/authController.js";
+  import { registerUser,loginUser,getProfile,logoutUser,updateProfile } from "../controllers/authController.js";
 import protect from "../middlewares/authMiddleware.js";
 import validate from "../middlewares/validate.js";
 import {
@@ -32,7 +32,7 @@ router.patch(
   validate(updateProfileSchema),
   updateProfile
 );
-router.patch("/:id", protect, updateProject);
+
 
 
 export default router;
