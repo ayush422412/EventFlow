@@ -1,6 +1,6 @@
 import { toast } from "react-hot-toast";
-import { projectApi } from "../../services/projectApi";
-import Modal from "./Modal";
+import { projectApi } from "../../services/project.api";
+import Modal from "./modal.component";
 
 export default function ProjectForm({ close, project }) {
   const [create, creation] = projectApi.useCreateProjectMutation();

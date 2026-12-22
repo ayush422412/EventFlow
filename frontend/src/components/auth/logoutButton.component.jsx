@@ -2,8 +2,8 @@ import { LogOut } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
 import { api } from "../../services/api";
-import { useLogoutMutation } from "../../features/auth/authApi";
-import { clearUser } from "../../features/auth/authSlice";
+import { useLogoutMutation } from "../../features/auth/auth.api";
+import { clearUser } from "../../features/auth/auth.slice";
 
 export default function LogoutButton() {
   const dispatch = useDispatch();

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Activity, FolderKanban, LayoutDashboard, Menu, UserRound, X } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
-import LogoutButton from "../auth/LogoutButton";
+import LogoutButton from "../auth/logoutButton.component";
 
 const links = [
   ["/dashboard", "Overview", LayoutDashboard],

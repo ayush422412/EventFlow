@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { clearUser } from "../features/auth/authSlice";
+import { clearUser } from "../features/auth/auth.slice";
 
 const request = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_URL,

@@ -2,12 +2,12 @@
 import express from "express";
 import mongoose from "mongoose";
 
-import authRoutes from "./routes/authRoutes.js";
-import errorMiddleware from "./middlewares/errorMiddleware.js";
+import authRoutes from "./routes/auth.routes.js";
+import errorMiddleware from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import projectRoutes from "./routes/projectRoutes.js";
-import apiKeyRoutes from "./routes/apiKeyRoutes.js";
+import projectRoutes from "./routes/project.routes.js";
+import apiKeyRoutes from "./routes/apikey.routes.js";
 
 
 const app = express();

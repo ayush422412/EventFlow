@@ -1,7 +1,7 @@
 import crypto from "crypto";
 
-import ApiKey from "../models/ApiKey.js";
-import Project from "../models/Project.js";
+import ApiKey from "../models/apiKey.model.js";
+import Project from "../models/project.model.js";
 
 // Generate a secure random API key
 const generateApiKey = () => {

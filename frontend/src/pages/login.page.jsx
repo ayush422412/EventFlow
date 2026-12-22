@@ -4,9 +4,9 @@ import { Mail, Lock } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
 
-import AuthLayout from "../components/auth/AuthLayout";
-import { useLoginMutation } from "../features/auth/authApi";
-import { setUser } from "../features/auth/authSlice";
+import AuthLayout from "../components/auth/auth.layout";
+import { useLoginMutation } from "../features/auth/auth.api";
+import { setUser } from "../features/auth/auth.slice";
 
 function Login() {
   const [formData, setFormData] = useState({

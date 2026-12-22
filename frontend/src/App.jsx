@@ -2,14 +2,14 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster } from "react-hot-toast";
-import { useGetProfileQuery } from "./features/auth/authApi";
-import { setUser } from "./features/auth/authSlice";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import DashboardLayout from "./components/dashboard/DashboardLayout";
-import ProjectDetails from "./pages/ProjectDetails";
-import Profile from "./pages/Profile";
-import Dashboard from "./pages/Dashboard";
+import { useGetProfileQuery } from "./features/auth/auth.api";
+import { setUser } from "./features/auth/auth.slice";
+import Login from "./pages/login.page";
+import Register from "./pages/register.page";
+import DashboardLayout from "./components/dashboard/dashboard.layout";
+import ProjectDetails from "./pages/projectDetails.page";
+import Profile from "./pages/profile.page";
+import Dashboard from "./pages/dashboard.page";
 
 function App() {
   const dispatch = useDispatch();

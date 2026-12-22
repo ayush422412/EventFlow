@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock } from "lucide-react";
 import { toast } from "react-hot-toast";
 
-import AuthLayout from "../components/auth/AuthLayout";
-import { useRegisterMutation } from "../features/auth/authApi";
+import AuthLayout from "../components/auth/auth.layout";
+import { useRegisterMutation } from "../features/auth/auth.api";
 
 function Register() {
   const [formData, setFormData] = useState({

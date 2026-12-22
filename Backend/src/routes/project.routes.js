@@ -1,7 +1,7 @@
 import express from "express";
 
-import { createProject ,getUserProjects, getSingleProject,deleteProject,updateProject} from "../controllers/projectController.js";
-import protect from "../middlewares/authMiddleware.js";
+import { createProject ,getUserProjects, getSingleProject,deleteProject,updateProject} from "../controllers/project.controller.js";
+import protect from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 

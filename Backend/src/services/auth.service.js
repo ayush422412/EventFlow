@@ -1,8 +1,8 @@
 
 import bcrypt from "bcryptjs";
-import User from "../models/User.js";
-import ApiError from "../utils/ApiError.js";
-import generateToken from "../utils/generateToken.js";
+import User from "../models/user.model.js";
+import ApiError from "../utils/apiError.util.js";
+import generateToken from "../utils/generateToken.util.js";
 
 const registerUserService = async (userData) => {
     const { name, email, password } = userData;
