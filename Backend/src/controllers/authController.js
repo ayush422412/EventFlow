@@ -77,9 +77,7 @@ const logoutUser = async (req, res) => {
     });
 };
 
-import {
-    updateProfileService
-} from "../services/authService.js";
+
 
 const updateProfile = async (req, res, next) => {
     try {
