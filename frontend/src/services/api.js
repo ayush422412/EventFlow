@@ -1,14 +1,22 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { clearUser } from "../features/auth/authSlice";
+
+const request = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL,
+  credentials: "include",
+});
 
 export const api = createApi({
   reducerPath: "api",
-
-  baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_URL,
-    credentials: "include",
-  }),
-
+  baseQuery: async (args, context, options) => {
+    const user = context.getState().auth.user;
+    const result = await request(args, context, options);
+    if (result.error?.status === 401 && user && context.getState().auth.user === user) {
+      context.dispatch(api.util.resetApiState());
+      context.dispatch(clearUser());
+    }
+    return result;
+  },
   tagTypes: ["User", "Project"],
-
   endpoints: () => ({}),
 });

@@ -9,3 +9,18 @@ body {
   font-family: Inter, Arial, sans-serif;
   background: #f8fafc;
 }
+.primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60;
+}
+
+.field {
+  @apply mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal focus:outline-2 focus:outline-indigo-500;
+}
+
+.panel {
+  @apply block rounded-2xl border border-slate-200 bg-white p-5;
+}
+
+button:enabled {
+  cursor: pointer;
+}
