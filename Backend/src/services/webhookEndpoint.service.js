@@ -1,3 +1,4 @@
+import { seal } from "../utils/webhookSecret.js";
 import crypto from "node:crypto";
 import mongoose from "mongoose";
 import WebhookEndpoint from "../models/webhookEndpoint.model.js";
@@ -57,11 +58,12 @@ async function saveEndpoint(operation) {
 
 export const createWebhookEndpoint = async ({ projectId, userId, name, url }) => {
   const filter = await projectFilter(projectId, userId);
+  const _id = new mongoose.Types.ObjectId();
   const signingSecret = "whsec_" + crypto.randomBytes(32).toString("hex");
   const endpoint = await saveEndpoint(WebhookEndpoint.create({
     ...filter,
     ...endpointFields({ name, url }),
-    signingSecret,
+    _id, signingSecret: seal(signingSecret, _id),
   }));
 
   // select: false applies to queries, not newly created documents.
