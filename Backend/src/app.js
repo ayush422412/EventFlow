@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import projectRoutes from "./routes/project.routes.js";
 import apiKeyRoutes from "./routes/apikey.routes.js";
+import eventRoutes from "./routes/event.routes.js";
 import webhookEndpointRoutes from "./routes/webhookEndpoint.routes.js";
 
 
@@ -42,6 +43,7 @@ app.get("/api/v1/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/projects/:projectId/webhook-endpoints", webhookEndpointRoutes);
 app.use("/api/v1", apiKeyRoutes);
