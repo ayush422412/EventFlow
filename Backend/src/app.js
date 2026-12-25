@@ -1,3 +1,4 @@
+import deliveryRoutes from "./routes/delivery.routes.js";
 
 import express from "express";
 import mongoose from "mongoose";
@@ -46,6 +47,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/events", eventRoutes);
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/projects/:projectId/webhook-endpoints", webhookEndpointRoutes);
+app.use("/api/v1/projects/:projectId/deliveries", deliveryRoutes);
 app.use("/api/v1", apiKeyRoutes);
 
 // Error handling
