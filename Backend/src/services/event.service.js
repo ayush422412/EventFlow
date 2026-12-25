@@ -9,6 +9,7 @@ export const ingestEvent = async ({ apiKey, project, type, payload }) => {
   const event = await Event.create({
     project: project._id,
     apiKey: apiKey._id,
+    pendingDelivery: true,
     type,
     payload,
   });
