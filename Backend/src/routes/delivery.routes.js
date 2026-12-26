@@ -1,3 +1,4 @@
+import { replay } from "../services/replay.js";
 import express from "express";
 import { z } from "zod";
 import Delivery from "../models/delivery.model.js";
@@ -30,6 +31,13 @@ router.get("/", async (req, res) => {
     .sort({ _id: -1 }).limit(26).lean();
   const items = rows.slice(0, 25);
   res.json({ success: true, data: { items, nextCursor: rows.length > 25 ? items.at(-1)._id : null } });
+});
+
+router.post("/:deliveryId/retry", async (req, res) => {
+  const { deliveryId } = req.params;
+  if (!id.safeParse(deliveryId).success) throw new ApiError(400, "Invalid delivery ID");
+  const data = await replay(req.project._id, deliveryId);
+  res.status(202).json({ success: true, data });
 });
 
 export default router;
