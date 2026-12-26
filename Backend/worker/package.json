@@ -1,0 +1,10 @@
+{
+  "name": "eventflow-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "cd .. && node worker/start.js" },
+  "dependencies": {
+    "bullmq": "^5.58.0",
+    "ioredis": "^5.7.0"
+  }
+}
