@@ -13,6 +13,7 @@ const eventSchema = new mongoose.Schema({
 });
 
 eventSchema.index({ pendingDelivery: 1, _id: 1 }, { partialFilterExpression: { pendingDelivery: true } });
+eventSchema.index({ project: 1, createdAt: -1 });
 eventSchema.index({ project: 1, _id: -1 });
 
 export default mongoose.model("Event", eventSchema);
