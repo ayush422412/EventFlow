@@ -1,3 +1,4 @@
+import { analytics } from "../services/analytics.js";
 import { replay } from "../services/replay.js";
 import express from "express";
 import { z } from "zod";
@@ -38,6 +39,13 @@ router.post("/:deliveryId/retry", async (req, res) => {
   if (!id.safeParse(deliveryId).success) throw new ApiError(400, "Invalid delivery ID");
   const data = await replay(req.project._id, deliveryId);
   res.status(202).json({ success: true, data });
+});
+
+router.get("/analytics", async (req, res) => {
+  const days = req.query.days ?? "7";
+  if (!["1", "7", "30"].includes(days)) throw new ApiError(400, "Select 1, 7 or 30 days");
+  const data = await analytics(req.project._id, Number(days));
+  res.json({ success: true, data });
 });
 
 export default router;
