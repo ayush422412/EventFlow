@@ -12,7 +12,7 @@ underscores, colons and hyphens up to 100 characters. The payload must be
 a JSON object with at most 32 levels. Avoid secrets and sensitive data.
 The app's default JSON body limit applies (100 KiB). A successful insert
 returns 201 with data._id, data.type and data.createdAt. Each request creates
-a new event. A retry may create a duplicate. No delivery is triggered.
+a new event. A retry may create a duplicate. New events are stored for asynchronous delivery. See DELIVERY.md.
 
 Use the project owner's session or bearer token for both read routes.
 
