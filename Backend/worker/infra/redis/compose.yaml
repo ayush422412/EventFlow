@@ -1,3 +1,5 @@
+# Keep the existing worker_redis-data volume after moving this file.
+name: worker
 services:
   redis:
     image: redis:7-alpine

@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Delivery from "../src/models/delivery.model.js";
-import { nextState } from "../src/utils/retryPolicy.js";
-import { processDelivery } from "../src/services/processDelivery.js";
-import { replay } from "../src/services/replay.js";
+import { nextState } from "../src/utils/retryPolicy.util.js";
+import { processDelivery } from "../src/services/deliveryProcessing.service.js";
+import { replay } from "../src/services/deliveryReplay.service.js";
 
 test("retry only transient failures within the attempt budget", () => {
   for (const status of [408, 429, 503]) {

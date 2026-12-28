@@ -1,29 +1,24 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { Queue, Worker } from "bullmq";
-import Redis from "ioredis";
 import { setTimeout as sleep } from "node:timers/promises";
 import Delivery from "../src/models/delivery.model.js";
-import { secretKey } from "../src/utils/webhookSecret.js";
-import { processDelivery } from "../src/services/processDelivery.js";
-import { expandEvents } from "../src/services/outbox.js";
-import { enqueueDue } from "./schedule.js";
+import { secretKey } from "../src/utils/webhookSecret.util.js";
+import { expandEvents } from "../src/services/eventOutbox.service.js";
+import { createRedisConnections } from "./infra/redis/redis.connection.js";
+import { createDeliveryQueue } from "./infra/bullmq/delivery.queue.js";
+import { createDeliveryWorker } from "./infra/bullmq/delivery.worker.js";
+import { enqueueDue } from "./infra/bullmq/delivery.scheduler.js";
 
 const warn = () => console.error("Worker dependency unavailable. Check MongoDB and Redis.");
 async function start() {
   secretKey();
-  if (!process.env.REDIS_URL) throw new Error();
   await mongoose.connect(process.env.MONGO_URI);
   await Delivery.createIndexes();
 
-  const connection = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: null });
-  const producer = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: 1 });
-  const name = "eventflow-deliveries";
-  const queue = new Queue(name, { connection: producer });
-  const worker = new Worker(name, job => processDelivery(job.data), {
-    connection, concurrency: 5, limiter: { max: 50, duration: 1000 },
-  });
-  for (const client of [connection, producer, worker, queue]) client.on("error", warn);
+  const { consumer, producer } = createRedisConnections(process.env.REDIS_URL);
+  const queue = createDeliveryQueue(producer);
+  const worker = createDeliveryWorker(consumer);
+  for (const client of [consumer, producer, worker, queue]) client.on("error", warn);
   worker.on("failed", warn);
   let stopping = false;
   const stop = () => { stopping = true; };
@@ -36,7 +31,7 @@ async function start() {
   }
   await worker.close();
   await queue.close();
-  connection.disconnect();
+  consumer.disconnect();
   producer.disconnect();
   await mongoose.disconnect();
 }

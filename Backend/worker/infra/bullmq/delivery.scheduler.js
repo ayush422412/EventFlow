@@ -1,5 +1,5 @@
-import Delivery from "../src/models/delivery.model.js";
-import { runnable } from "../src/services/processDelivery.js";
+import Delivery from "../../../src/models/delivery.model.js";
+import { runnable } from "../../../src/services/deliveryProcessing.service.js";
 
 // Redis holds identifiers only. Refill lost jobs from MongoDB after an outage.
 export async function enqueueDue(queue) {

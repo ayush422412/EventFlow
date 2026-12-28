@@ -1,7 +1,7 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import Endpoint from "../src/models/webhookEndpoint.model.js";
-import { seal, unseal, secretKey } from "../src/utils/webhookSecret.js";
+import { seal, unseal, secretKey } from "../src/utils/webhookSecret.util.js";
 
 try {
   secretKey();

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import app from "../src/app.js";
-import { summarize, analytics } from "../src/services/analytics.js";
+import { summarize, analytics } from "../src/services/deliveryAnalytics.service.js";
 import Delivery from "../src/models/delivery.model.js";
 import Event from "../src/models/event.model.js";
 

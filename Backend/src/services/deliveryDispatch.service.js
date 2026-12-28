@@ -1,9 +1,9 @@
 import Project from "../models/project.model.js";
 import Event from "../models/event.model.js";
 import Endpoint from "../models/webhookEndpoint.model.js";
-import { unseal } from "../utils/webhookSecret.js";
-import { signDelivery } from "../utils/signDelivery.js";
-import { UnsafeTarget, sendWebhook } from "./transport.js";
+import { unseal } from "../utils/webhookSecret.util.js";
+import { signDelivery } from "../utils/deliverySignature.util.js";
+import { UnsafeTarget, sendWebhook } from "./webhookTransport.service.js";
 
 export async function dispatch(delivery, send = sendWebhook) {
   const project = await Project.findById(delivery.project).select("owner");

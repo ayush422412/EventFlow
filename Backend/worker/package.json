@@ -2,7 +2,11 @@
   "name": "eventflow-worker",
   "private": true,
   "type": "module",
-  "scripts": { "start": "cd .. && node worker/start.js" },
+  "scripts": {
+    "start": "cd .. && node worker/start.js",
+    "redis:up": "docker compose -f infra/redis/compose.yaml up -d",
+    "redis:down": "docker compose -f infra/redis/compose.yaml down"
+  },
   "dependencies": {
     "bullmq": "^5.58.0",
     "ioredis": "^5.7.0"

@@ -7,12 +7,12 @@ import Delivery from "../src/models/delivery.model.js";
 import Endpoint from "../src/models/webhookEndpoint.model.js";
 import { createWebhookEndpoint } from "../src/services/webhookEndpoint.service.js";
 import { ingestEvent } from "../src/services/event.service.js";
-import { expandEvents } from "../src/services/outbox.js";
-import { enqueueDue } from "../worker/schedule.js";
-import { processDelivery } from "../src/services/processDelivery.js";
-import { dispatch } from "../src/services/dispatch.js";
-import { analytics } from "../src/services/analytics.js";
-import { replay } from "../src/services/replay.js";
+import { expandEvents } from "../src/services/eventOutbox.service.js";
+import { enqueueDue } from "../worker/infra/bullmq/delivery.scheduler.js";
+import { processDelivery } from "../src/services/deliveryProcessing.service.js";
+import { dispatch } from "../src/services/deliveryDispatch.service.js";
+import { analytics } from "../src/services/deliveryAnalytics.service.js";
+import { replay } from "../src/services/deliveryReplay.service.js";
 
 test("ingestion through reporting with isolated local MongoDB", {
   skip: process.env.TEST_LOCAL_MONGO !== "1",

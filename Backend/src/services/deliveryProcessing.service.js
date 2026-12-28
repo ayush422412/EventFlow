@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Delivery from "../models/delivery.model.js";
-import { dispatch } from "./dispatch.js";
-import { nextState, maxAttempts } from "../utils/retryPolicy.js";
+import { dispatch } from "./deliveryDispatch.service.js";
+import { nextState, maxAttempts } from "../utils/retryPolicy.util.js";
 
 export const runnable = ["pending", "retrying", "running"];
 

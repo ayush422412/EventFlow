@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, randomBytes } from "node:crypto";
-import { resolveTarget, UnsafeTarget } from "../src/services/transport.js";
-import { unseal, seal } from "../src/utils/webhookSecret.js";
-import { signDelivery } from "../src/utils/signDelivery.js";
+import { resolveTarget, UnsafeTarget } from "../src/services/webhookTransport.service.js";
+import { unseal, seal } from "../src/utils/webhookSecret.util.js";
+import { signDelivery } from "../src/utils/deliverySignature.util.js";
 
 test("secrets are authenticated and bound to one endpoint", () => {
   process.env.WEBHOOK_ENCRYPTION_KEY = randomBytes(32).toString("hex");

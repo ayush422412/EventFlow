@@ -1,4 +1,4 @@
-import { seal } from "../utils/webhookSecret.js";
+import { seal } from "../utils/webhookSecret.util.js";
 import crypto from "node:crypto";
 import mongoose from "mongoose";
 import WebhookEndpoint from "../models/webhookEndpoint.model.js";

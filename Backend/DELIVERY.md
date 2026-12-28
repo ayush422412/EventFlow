@@ -22,11 +22,21 @@ outbound network controls have been reviewed.
    MONGO_URI set. The migration verifies already sealed values and converts
    existing plaintext endpoint secrets in place. A partial run can be resumed
    with the same key. Never regenerate the key over existing encrypted data.
-4. For development, run docker compose -f worker/compose.yaml up -d and set
+4. For development, run `npm --prefix worker run redis:up` and set
    REDIS_URL=redis://127.0.0.1:6379 in Backend/.env. Use authenticated, private
    Redis with TLS, persistence and no eviction in production.
 5. Start the API with npm start and run node worker/start.js separately.
    Use the existing frontend npm run dev command and open a project's Monitoring page.
+
+## Where to make changes
+
+- `src/services/` contains delivery processing, dispatch, transport, replay, analytics and the event outbox.
+- `src/utils/` contains signing, encryption and retry policy helpers.
+- `worker/infra/redis/` contains the Redis connection factory and local Compose configuration.
+- `worker/infra/bullmq/` contains the delivery queue, scheduler and consumer.
+- `worker/start.js` manages startup, polling and shutdown. Run `npm --prefix worker start` from Backend.
+
+Stop local Redis with `npm --prefix worker run redis:down`. The named volume is preserved.
 
 ## Delivery contract
 
