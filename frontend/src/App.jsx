@@ -1,3 +1,4 @@
+import Monitoring from "./pages/monitoring.page";
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -52,6 +53,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<Dashboard all />} />
           <Route path="projects/:id" element={<ProjectDetails />} />
+          <Route path="projects/:id/monitoring" element={<Monitoring />} />
           <Route path="projects/:id/api-keys" element={<ApiKeys />} />
           <Route path="profile" element={<Profile />} />
         </Route>

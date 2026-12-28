@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Activity } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { projectApi } from "../services/project.api";
@@ -44,6 +44,7 @@ export default function ProjectDetails() {
             <div><dt className="text-slate-500">Last updated</dt><dd>{new Date(project.updatedAt).toLocaleString()}</dd></div>
           </dl>
           <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-5">
+            <Link to="monitoring" className="primary"><Activity size={16} /> Monitoring</Link>
             <Link to="api-keys" className="primary"><KeyRound size={16} /> API Keys</Link>
             <button className="primary" onClick={() => setMode("edit")}>Edit project</button>
             <button className="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => setMode("delete")}>Delete project</button>
