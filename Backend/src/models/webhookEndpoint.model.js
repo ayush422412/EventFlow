@@ -36,6 +36,7 @@ const webhookEndpointSchema = new mongoose.Schema(
       select: false,
       immutable: true,
     },
+    subscribedEvents: { type: [String], default: undefined, required: true },
     isActive: {
       type: Boolean,
       default: true,
@@ -54,6 +55,8 @@ const webhookEndpointSchema = new mongoose.Schema(
 );
 
 webhookEndpointSchema.index({ project: 1, owner: 1, createdAt: -1 });
+
+webhookEndpointSchema.index({ project: 1, subscribedEvents: 1, isActive: 1, createdAt: 1 });
 
 const WebhookEndpoint = mongoose.model("WebhookEndpoint", webhookEndpointSchema);
 

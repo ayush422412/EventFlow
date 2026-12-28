@@ -16,8 +16,8 @@ function endpointContext(req) {
 
 export const createWebhookEndpointController = async (req, res, next) => {
   try {
-    const { name, url } = req.body ?? {};
-    const data = await createWebhookEndpoint({ ...endpointContext(req), name, url });
+    const { name, url, subscribedEvents } = req.body ?? {};
+    const data = await createWebhookEndpoint({ ...endpointContext(req), name, url, subscribedEvents });
 
     res.set("Cache-Control", "no-store");
     return res.status(201).json({
@@ -41,8 +41,8 @@ export const getProjectWebhookEndpointsController = async (req, res, next) => {
 
 export const updateWebhookEndpointController = async (req, res, next) => {
   try {
-    const { name, url } = req.body ?? {};
-    const data = await updateWebhookEndpoint({ ...endpointContext(req), name, url });
+    const { name, url, subscribedEvents } = req.body ?? {};
+    const data = await updateWebhookEndpoint({ ...endpointContext(req), name, url, subscribedEvents });
     return res.status(200).json({
       success: true,
       message: "Webhook endpoint updated successfully",

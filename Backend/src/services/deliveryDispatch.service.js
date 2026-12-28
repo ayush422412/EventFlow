@@ -11,10 +11,14 @@ export async function dispatch(delivery, send = sendWebhook) {
   const [event, endpoint] = await Promise.all([
     Event.findOne({ _id: delivery.event, project: project._id }),
     Endpoint.findOne({
-      _id: delivery.endpoint, project: project._id, owner: project.owner, isActive: true,
+      _id: delivery.endpoint,
+      project: project._id,
+      owner: project.owner,
+      isActive: true,
     }).select("+signingSecret"),
   ]);
   if (!event || !endpoint) return { outcome: "inactive" };
+  if (!endpoint.subscribedEvents?.includes(event.type)) return { outcome: "inactive" };
   // Do not replay old payloads to a URL edited after ingestion.
   if (endpoint.updatedAt > event.createdAt) return { outcome: "changed" };
   let secret;
@@ -24,10 +28,21 @@ export async function dispatch(delivery, send = sendWebhook) {
     return { outcome: "key_error" };
   }
   try {
-    const status = await send(endpoint.url, signDelivery(event, delivery._id, secret));
-    return { status, outcome: status >= 200 && status < 300 ? "success" : "http_error" };
+    const status = await send(
+      endpoint.url,
+      signDelivery(event, delivery._id, secret),
+    );
+    return {
+      status,
+      outcome: status >= 200 && status < 300 ? "success" : "http_error",
+    };
   } catch (error) {
     if (error instanceof UnsafeTarget) return { outcome: "blocked" };
-    return { outcome: error.name === "AbortError" || error.name === "TimeoutError" ? "timeout" : "network_error" };
+    return {
+      outcome:
+        error.name === "AbortError" || error.name === "TimeoutError"
+          ? "timeout"
+          : "network_error",
+    };
   }
 }

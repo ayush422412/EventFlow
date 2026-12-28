@@ -1,3 +1,4 @@
+import { subscriptions } from "../validators/webhookEndpoint.validator.js";
 import { seal } from "../utils/webhookSecret.util.js";
 import crypto from "node:crypto";
 import mongoose from "mongoose";
@@ -27,7 +28,7 @@ function requireEndpoint(endpoint) {
   return endpoint;
 }
 
-function endpointFields({ name, url }, partial = false) {
+function endpointFields({ name, url, subscribedEvents }, partial = false) {
   const fields = {};
   if (!partial || name !== undefined) {
     if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
@@ -41,7 +42,12 @@ function endpointFields({ name, url }, partial = false) {
     }
     fields.url = url.trim();
   }
-  if (!Object.keys(fields).length) throw new ApiError(400, "Provide a name or URL");
+  if (!partial || subscribedEvents !== undefined) {
+    const result = subscriptions.safeParse(subscribedEvents);
+    if (!result.success) throw new ApiError(400, "Provide valid event subscriptions");
+    fields.subscribedEvents = result.data;
+  }
+  if (!Object.keys(fields).length) throw new ApiError(400, "Provide a name, URL or event subscriptions");
   return fields;
 }
 
@@ -56,13 +62,13 @@ async function saveEndpoint(operation) {
   }
 }
 
-export const createWebhookEndpoint = async ({ projectId, userId, name, url }) => {
+export const createWebhookEndpoint = async ({ projectId, userId, name, url, subscribedEvents }) => {
   const filter = await projectFilter(projectId, userId);
   const _id = new mongoose.Types.ObjectId();
   const signingSecret = "whsec_" + crypto.randomBytes(32).toString("hex");
   const endpoint = await saveEndpoint(WebhookEndpoint.create({
     ...filter,
-    ...endpointFields({ name, url }),
+    ...endpointFields({ name, url, subscribedEvents }),
     _id, signingSecret: seal(signingSecret, _id),
   }));
 
