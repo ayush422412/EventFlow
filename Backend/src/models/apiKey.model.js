@@ -9,6 +9,9 @@ const apiKeySchema = new mongoose.Schema(
       maxlength: 100,
     },
 
+    environment: { type: String, enum: ["Production","Staging","Development"] },
+    expiresAt: Date,
+    eventTypes: [String],
     keyHash: {
       type: String,
       required: true,

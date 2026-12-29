@@ -27,13 +27,20 @@ export const validateApiKey = async (req, res, next) => {
       .select("+keyHash")
       .populate("project");
 
-    if (!storedApiKey) {
+    if (!storedApiKey || (storedApiKey.expiresAt && storedApiKey.expiresAt <= new Date())) {
       return res.status(401).json({
         success: false,
         message: "Invalid or revoked API key",
       });
     }
 
+    if (storedApiKey.eventTypes?.length && !storedApiKey.eventTypes.includes((typeof req.body?.type==="string"?req.body.type.trim():""))) {
+      return res.status(403).json({ success:false, message:"Event type outside this key's permissions" });
+    }
+    if (storedApiKey.environment && storedApiKey.project &&
+        storedApiKey.environment !== (storedApiKey.project.environment || "Production")) {
+      return res.status(403).json({ success:false, message:"Key environment differs from project" });
+    }
     // Attach API key and project information to request
     req.apiKey = storedApiKey;
     req.project = storedApiKey.project;

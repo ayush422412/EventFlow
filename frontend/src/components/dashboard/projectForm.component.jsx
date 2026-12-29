@@ -10,12 +10,14 @@ export default function ProjectForm({ close, project }) {
   async function submit(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    const environment = fields.get("environment");
+    const status = fields.get("status");
     const name = fields.get("name").trim();
     const description = fields.get("description").trim();
     if (!name) return toast.error("Enter a project name");
     const result = project
-      ? await update({ id: project._id, name, description })
-      : await create({ name, description });
+      ? await update({ id: project._id, name, description, environment, status })
+      : await create({ name, description, environment, status });
     if (result.error) return;
     toast.success(project ? "Project updated" : "Project created");
     close();
@@ -30,6 +32,15 @@ export default function ProjectForm({ close, project }) {
         <label className="block text-sm font-medium">Description (optional)
           <textarea className="field" name="description" defaultValue={project?.description} rows={4} maxLength={500} />
         </label>
+        <div className="duo">
+          <label>Environment<select className="field" name="environment" defaultValue={project?.environment}>
+            <option>Production</option><option>Staging</option><option>Development</option>
+          </select></label>
+          <label>Project label<select className="field" name="status" defaultValue={project?.status}>
+            <option>Active</option><option>Draft</option><option>Archived</option>
+          </select></label>
+        </div>
+        {project&&<p className="muted">Changing environment disables keys scoped to other environments. Labels do not pause delivery.</p>}
         {error && <p role="alert" className="text-red-700">{error.data?.message || "Could not save project."}</p>}
         <div className="flex flex-wrap justify-end gap-3">
           <button type="button" disabled={isLoading} onClick={close} className="px-3">Cancel</button>

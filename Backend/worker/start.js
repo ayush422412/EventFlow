@@ -1,4 +1,6 @@
-import "dotenv/config";
+import "../src/config/environment.js";
+import { checkEndpoints } from "../src/services/uptime.service.js";
+import connectDatabase from "../src/config/database.config.js";
 import mongoose from "mongoose";
 import { setTimeout as sleep } from "node:timers/promises";
 import Delivery from "../src/models/delivery.model.js";
@@ -12,7 +14,7 @@ import { enqueueDue } from "./infra/bullmq/delivery.scheduler.js";
 const warn = () => console.error("Worker dependency unavailable. Check MongoDB and Redis.");
 async function start() {
   secretKey();
-  await mongoose.connect(process.env.MONGO_URI);
+  await connectDatabase();
   await Delivery.createIndexes();
 
   const { consumer, producer } = createRedisConnections(process.env.REDIS_URL);
@@ -24,7 +26,12 @@ async function start() {
   const stop = () => { stopping = true; };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
+  let nextCheck = 0;
   while (!stopping) {
+    if (Date.now() >= nextCheck) {
+      nextCheck = Date.now() + 30000;
+      checkEndpoints().catch(warn);
+    }
     await expandEvents().catch(warn);
     await enqueueDue(queue).catch(warn);
     await sleep(2000);

@@ -1,5 +1,6 @@
 import deliveryRoutes from "./routes/delivery.routes.js";
 
+import workspace from "./routes/workspace.routes.js";
 import express from "express";
 import mongoose from "mongoose";
 
@@ -42,6 +43,7 @@ app.get("/api/v1/health", (req, res) => {
     });
 });
 
+app.use("/api/v1/workspace", workspace);
 // Authentication routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/events", eventRoutes);

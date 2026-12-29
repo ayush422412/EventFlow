@@ -4,8 +4,8 @@ import { toast } from "react-hot-toast";
 import Modal from "./modal.component";
 import { apiKeyApi } from "../../services/apiKey.api";
 
-export default function ApiKeyDialog({ project, item, close }) {
-  const [name, setName] = useState("");
+export default function ApiKeyDialog({ project, item, close, rotate }) {
+  const [name, setName] = useState(item?.name || "");
   const [message, setMessage] = useState("");
   const [secret, reveal] = useState("");
   const [create, creation] = apiKeyApi.useCreateApiKeyMutation();
@@ -16,7 +16,7 @@ export default function ApiKeyDialog({ project, item, close }) {
     event.preventDefault();
     if (busy) return;
     const id = project._id;
-    if (item) {
+    if (item && !rotate) {
       const result = await revoke({ id, keyId: item.id });
       if (result.error) {
         toast.error("Could not revoke this key. Check its status and try again.");
@@ -29,7 +29,11 @@ export default function ApiKeyDialog({ project, item, close }) {
 
     if (!name.trim()) return setMessage("Enter a name for this API key.");
     if (name.trim().length > 100) return setMessage("Use 100 characters or fewer.");
-    const result = await create({ id, name: name.trim(), reveal });
+    const fields = new FormData(event.currentTarget);
+    const expiry=fields.get("expiry");
+    const eventTypes=fields.get("types").split(",").map(t=>t.trim()).filter(Boolean);
+    const result = await create({ id, name: name.trim(), reveal, eventTypes,
+      expiresAt:expiry?new Date(expiry).toISOString():undefined, rotateId:rotate?item.id:undefined });
     if (result.error) {
       setMessage("Could not retrieve a new key. Check the list before retrying and revoke any key you did not receive.");
     }
@@ -62,13 +66,15 @@ export default function ApiKeyDialog({ project, item, close }) {
   }
 
   return (
-    <Modal title={item ? "Revoke API key?" : "Create API Key"} close={close} busy={busy}>
+    <Modal title={rotate?"Regenerate key?":item ? "Revoke API key?" : "Create API Key"} close={close} busy={busy}>
       <form className="space-y-5 wrap-anywhere text-sm" onSubmit={submit}>
         <p className="text-slate-600">Project · <strong>{project.name}</strong></p>
-        {item ? (
+        {item && !rotate ? (
           <p><strong>{item.name}</strong> (<code>{item.prefix}…</code>) will immediately stop authenticating requests.
             This cannot be undone.</p>
         ) : (
+          <>{rotate&&<p className="danger">The current secret will immediately stop working. Review expiry and permissions.</p>}
+          <p>Environment · {project.environment || "Production"}</p>
           <label className="block font-semibold">
             API key name
             <input className="field" value={name} placeholder="e.g. Production worker"
@@ -76,12 +82,14 @@ export default function ApiKeyDialog({ project, item, close }) {
               onChange={(event) => { setName(event.target.value); setMessage(""); }}
               disabled={busy} />
           </label>
+          <label className="block">Allowed event types<input className="field" name="types" defaultValue={item?.eventTypes?.join(", ")} placeholder="All events, or enter comma-separated names"/></label>
+          <label className="block">Expires at (local, blank for never)<input type="datetime-local" className="field" name="expiry"/></label></>
         )}
         {message && <p role="alert" className="text-red-700">{message}</p>}
         <div className="flex justify-end gap-5">
           <button type="button" disabled={busy} onClick={close}>Cancel</button>
           <button disabled={busy} className={item ? "primary bg-red-700! hover:bg-red-800!" : "primary"}>
-            {item ? (busy ? "Revoking…" : "Revoke API key") : (busy ? "Creating…" : "Create API Key")}
+            {rotate?"Regenerate":item ? (busy ? "Revoking…" : "Revoke API key") : (busy ? "Creating…" : "Create API Key")}
           </button>
         </div>
       </form>

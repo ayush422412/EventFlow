@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "db:check": "node scripts/checkDatabase.js",
+    "redis:check": "node worker/checkRedis.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js"
   },

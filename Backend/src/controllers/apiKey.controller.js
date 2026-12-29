@@ -6,11 +6,11 @@ import {
 // Generate API key
 export const createApiKeyController = async (req, res, next) => {
   try {
-    const { name } = req.body;
+    const { name, expiresAt, eventTypes, rotateId } = req.body;
     const { projectId } = req.params;
 
     const result = await createApiKey({
-      name,
+      name, expiresAt, eventTypes, rotateId,
       projectId,
       userId: req.user._id,
     });

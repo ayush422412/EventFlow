@@ -18,7 +18,7 @@ export default function DeliveryStats({ id }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Monitoring</h1>
+        <h2>Webhook delivery analytics</h2>
         <select className="rounded-lg border border-slate-200 bg-white p-2 text-sm"
           value={days} aria-label="Reporting window" onChange={e => setDays(Number(e.target.value))}>
           <option value="1">Today · UTC</option>
@@ -36,11 +36,11 @@ export default function DeliveryStats({ id }) {
       </dl>
       <div className="panel">
         <h2 className="font-semibold">Daily events</h2>
-        <div className="mt-4 flex h-36 items-end gap-1 border-b border-slate-200 bg-linear-to-t from-indigo-50/70">
+        <div className="mt-4 flex h-36 items-end gap-1 border-b border-slate-200 bg-linear-to-t from-transparent">
           {data.series.map(({ date, count }) => (
             <div key={date} className="group relative flex h-full flex-1 items-end justify-center"
               tabIndex={0} aria-label={date + ": " + count + " events"}>
-              <div className="w-full max-w-16 rounded-t bg-indigo-500 group-hover:bg-indigo-700"
+              <div className="w-full max-w-16 rounded-t bg-teal-500 group-hover:bg-teal-700"
                 style={{ height: (count / peak * 80) + "%" }} />
               <span className="absolute top-0 z-10 hidden whitespace-nowrap rounded bg-slate-900 p-1 text-xs text-white group-hover:block group-focus:block">
                 {date.slice(5)} · {count}

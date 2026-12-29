@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { projectApi } from "../services/project.api";
 import Modal from "../components/dashboard/modal.component";
 import ProjectForm from "../components/dashboard/projectForm.component";
-import Webhooks from "../components/dashboard/Webhooks";
+import { Metrics } from "./operations";
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -50,7 +50,8 @@ export default function ProjectDetails() {
             <button className="primary" onClick={() => setMode("edit")}>Edit project</button>
             <button className="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => setMode("delete")}>Delete project</button>
           </div>
-          <Webhooks key={id} id={id} />
+          <Link className="btn" to="apis">Manage APIs</Link> <Link className="btn" to="webhooks">Manage webhooks</Link>
+          <Metrics/>
           {mode === "edit" && <ProjectForm project={project} close={close} />}
           {mode === "delete" && (
             <Modal title="Delete project?" close={close} busy={deletion.isLoading}>

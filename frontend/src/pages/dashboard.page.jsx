@@ -1,54 +1,41 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
-import { FolderKanban, Plus, Search } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
+import { ArrowUpRight, FolderClosed, Plus, Boxes } from "lucide-react";
+import { Badge, Empty, SearchBox, Select, Title } from "../components/dashboard/ui";
 import ProjectForm from "../components/dashboard/projectForm.component";
-import { projectApi } from "../services/project.api";
+import { Metrics } from "./operations";
 
-export default function Dashboard({ all = false }) {
-  const user = useSelector((state) => state.auth.user);
-  const [creating, setCreating] = useState(false);
-  const [search, setSearch] = useState("");
-  const { data: projects = [], error, isLoading, refetch } = projectApi.useGetProjectsQuery();
-  const filtered = projects.filter((project) =>
-    project.name.toLowerCase().includes(search.trim().toLowerCase())
-  );
-
-  return (
-    <>
-      <section id="overview" className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="min-w-0 wrap-anywhere text-3xl font-bold tracking-tight">{all ? "All projects" : "Welcome, " + user.name.split(" ")[0]}</h1>
-        <button className="primary" onClick={() => setCreating(true)}><Plus size={18} />New project</button>
-      </section>
-      <section id="projects" className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">{all || search ? "Projects" : "Recent projects"} <span className="text-slate-500">({projects.length})</span></h2>
-          <label className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 focus-within:ring-2 focus-within:ring-indigo-500 sm:w-64">
-            <Search size={17} className="text-slate-400" />
-            <input type="search" aria-label="Search projects" placeholder="Search projects" className="min-w-0 flex-1 outline-none"
-              value={search} onChange={(event) => setSearch(event.target.value)} />
-          </label>
-        </div>
-        {error ? (
-          <p role="alert">Could not load projects. <button className="underline" onClick={() => refetch()}>Retry</button></p>
-        ) : isLoading ? (
-          <p role="status">Loading projects…</p>
-        ) : !filtered.length ? (
-          <p className="panel py-14 text-center text-slate-500">{projects.length ? "No matching projects." : "Create your first project to get started."}</p>
-        ) : (
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            {(all || search ? filtered : filtered.slice(0, 6)).map((project) => (
-              <Link to={"/dashboard/projects/" + project._id} key={project._id} className="panel transition hover:border-indigo-400 hover:shadow-sm min-w-0 wrap-anywhere">
-                <FolderKanban className="mb-4 text-indigo-600" />
-                <h3 className="font-bold">{project.name}</h3>
-                <p className="mt-2 line-clamp-2 text-sm text-slate-500">{project.description || "No description"}</p>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-      {!all && <Link className="inline-block font-semibold text-indigo-700" to="/dashboard/projects">View all projects →</Link>}
-      {creating && <ProjectForm close={() => { setCreating(false); setSearch(""); }} />}
-    </>
-  );
+export default function Dashboard({all=false}){
+  const {projects,apis,base,id}=useOutletContext();
+  const [creating,create]=useState(false);
+  const [search,set]=useState(""),[status,filter]=useState(""),[env,choose]=useState(""),[order,sort]=useState("Newest");
+  const list=projects.filter(p=>(!status||status===p.status)&&(!env||env===p.environment)&&
+    (p.name+" "+p.description).toLowerCase().includes(search.toLowerCase()));
+  if(order==="Name")list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(order==="Oldest")list.reverse();
+  return <>
+    <Title title={all?"Projects":"Overview"} hint={all?"Organize your services and environments.":"Workspace totals and performance for the selected project."}>
+      {id&&!all&&<Link className="btn" to={base+"/testing"}>Test API <ArrowUpRight size={15}/></Link>}
+      <button className="primary" onClick={()=>create(true)}><Plus size={16}/>New project</button>
+    </Title>
+    {!all&&<><div className="totals"><Link to="/dashboard/projects"><FolderClosed size={17}/>Projects <b>{projects.length}</b></Link>
+      <Link to={id?base+"/apis":"/dashboard/projects"}><Boxes size={17}/>Total APIs <b>{apis.length}</b></Link>
+      <Link to={id?base+"/endpoints":"/dashboard/projects"}>Endpoints <b>{apis.reduce((n,a)=>n+a.endpoints.length,0)}</b></Link></div>
+      {!id?<section className="panel welcome"><h2>Set up your first API project</h2><p>Start with a project, add an API definition, then send a request or subscribe to an event.</p>
+        <button className="primary" onClick={()=>create(true)}>Create project <ArrowUpRight size={16}/></button></section>:<Metrics/>}</>}
+    {all?<div className="tools">
+      <SearchBox value={search} set={set} placeholder="Search projects"/>
+      <Select label="Status" value={status} set={filter} options={[["","All statuses"],"Active","Draft","Archived"]}/>
+      <Select label="Environment" value={env} set={choose} options={[["","All environments"],"Production","Staging","Development"]}/>
+      <Select label="Sort" value={order} set={sort} options={["Newest","Oldest","Name"]}/>
+    </div>:<div className="bar"><h2>Recent projects</h2><Link className="textlink" to="/dashboard/projects">View all →</Link></div>}
+    <div className="cards">{list.slice(0,all?list.length:3).map(p=>
+      <Link key={p._id} className="panel stack card" to={"/dashboard/projects/"+p._id}>
+        <div className="bar"><span className="tile"><FolderClosed size={19}/></span><Badge tone={p.status==="Active"?"good":"neutral"}>{p.status}</Badge></div>
+        <div><h2>{p.name}</h2><p className="muted line-clamp-2">{p.description||"No description"}</p></div>
+        <div className="bar meta">{p.environment} · {apis.filter(a=>a.project===p._id).length} APIs <time>{new Date(p.createdAt).toLocaleDateString()}</time></div>
+      </Link>)}</div>
+    {!list.length&&all&&<Empty>{projects.length?"No matching projects":"Create your first project to get started."}</Empty>}
+    {creating&&<ProjectForm close={()=>{create(false);set("");choose("");filter("")}}/>}
+  </>;
 }

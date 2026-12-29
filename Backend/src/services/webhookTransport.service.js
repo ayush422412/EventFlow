@@ -26,7 +26,7 @@ export async function resolveTarget(value, resolve = lookup) {
   return { url, address: records[0].address };
 }
 
-export async function sendWebhook(value, { headers, body }) {
+export async function sendWebhook(value, { headers, body }, method = "POST") {
   const signal = AbortSignal.timeout(10000);
   const timeout = new Promise((_, reject) => {
     signal.addEventListener("abort", () => reject(signal.reason), { once: true });
@@ -35,7 +35,7 @@ export async function sendWebhook(value, { headers, body }) {
   // Keep the original hostname for TLS and Host, but never resolve it again.
   return new Promise((resolve, reject) => {
     const request = https.request(url, {
-      method: "POST", headers, signal, agent: false, family: 4,
+      method, headers, signal, agent: false, family: 4,
       lookup: (_host, _options, done) => done(null, address, 4),
       maxHeaderSize: 16384, rejectUnauthorized: true,
     }, response => {

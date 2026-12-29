@@ -1,4 +1,6 @@
-import Monitoring from "./pages/monitoring.page";
+import { Observe, Logs, WebhookPage, Team } from "./pages/operations";
+import Catalog from "./pages/catalog";
+import Tester from "./pages/tester";
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -53,8 +55,12 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="projects" element={<Dashboard all />} />
           <Route path="projects/:id" element={<ProjectDetails />} />
-          <Route path="projects/:id/monitoring" element={<Monitoring />} />
-          <Route path="projects/:id/api-keys" element={<ApiKeys />} />
+          {Object.entries({
+            apis:<Catalog/>, endpoints:<Catalog endpoints/>, docs:<Catalog docs/>,
+            testing:<Tester/>, monitoring:<Observe/>, logs:<Logs/>, webhooks:<WebhookPage/>,
+            team:<Team/>, "api-keys":<ApiKeys/>
+          }).flatMap(([key,element])=>[key,"projects/:id/"+key].map(path=>
+            <Route key={path} path={path} element={element}/>))}
           <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="*" element={home} />

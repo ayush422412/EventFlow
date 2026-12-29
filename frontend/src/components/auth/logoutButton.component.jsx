@@ -1,3 +1,4 @@
+import { clearInspection } from "../../services/inspection";
 import { LogOut } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
@@ -13,6 +14,7 @@ export default function LogoutButton() {
     try {
       await logout().unwrap();
       dispatch(api.util.resetApiState());
+      clearInspection();
       dispatch(clearUser());
       toast.success("Logged out");
     } catch {

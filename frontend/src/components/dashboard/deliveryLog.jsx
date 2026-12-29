@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { toast } from "react-hot-toast";
+import { webhooks } from "../../services/webhooks.api";
 import { monitoring } from "../../services/monitoring.api";
 import Modal from "./modal.component";
 
 const states = ["pending", "running", "retrying", "delivered", "dead", "skipped"];
 
 export default function DeliveryLog({ id }) {
+  const {data:targets=[]}=webhooks.useListWebhooksQuery(id);
   const [state, setState] = useState("");
   const [pages, setPages] = useState([]);
   const [selected, select] = useState(null);
@@ -44,7 +46,7 @@ export default function DeliveryLog({ id }) {
               <strong className={row.state === "dead" ? "text-red-700" : "text-indigo-700"}>
                 {row.state === "dead" ? "Failed" : row.state}
               </strong>
-              <span className="ml-3 font-mono">#{row._id.slice(-8)}</span>
+              <span className="ml-3 font-mono">{targets.find(t=>t._id===row.endpoint)?.name || "#"+row._id.slice(-8)}</span>
               <span className="ml-3 inline-block text-slate-600">
                 {new Date(row.createdAt).toLocaleString()} · Attempts: {row.attempts}
               </span>

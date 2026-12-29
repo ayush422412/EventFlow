@@ -1,6 +1,12 @@
 import Project from "../models/project.model.js";
 import ApiError from "../utils/apiError.util.js";
 
+function metadata({ status, environment }) {
+  if (status !== undefined && !["Active","Draft","Archived"].includes(status)) throw new ApiError(400,"Invalid status");
+  if (environment !== undefined && !["Production","Staging","Development"].includes(environment)) throw new ApiError(400,"Invalid environment");
+  return { ...(status && {status}), ...(environment && {environment}) };
+}
+
 export const createProjectService = async (userId, projectData) => {
   const { name, description } = projectData;
 
@@ -11,7 +17,7 @@ export const createProjectService = async (userId, projectData) => {
   const project = await Project.create({
     name: name.trim(),
     description: description?.trim() || "",
-    owner: userId
+    ...metadata(projectData), owner: userId
   });
 
   return project;
@@ -50,7 +56,7 @@ export const updateProjectService = async (
 ) => {
   const { name, description } = updateData;
 
-  const updates = {};
+  const updates = metadata(updateData);
 
   if (name !== undefined) {
     if (typeof name !== "string" || !name.trim()) {

@@ -8,17 +8,17 @@ export const apiKeyApi = api.injectEndpoints({
     getApiKeys: builder.query({
       query: path,
       keepUnusedDataFor: 0,
-      transformResponse: ({ data }) => data.map(({ _id, name, keyPrefix, createdAt, lastUsedAt, revokedAt }) => ({
-        id: _id, name, prefix: keyPrefix.slice(0, 16), createdAt, lastUsedAt, revokedAt,
+      transformResponse: ({ data }) => data.map(({ _id, name, environment, eventTypes, expiresAt, keyPrefix, createdAt, lastUsedAt, revokedAt }) => ({
+        id: _id, environment, eventTypes, expiresAt, name, prefix: keyPrefix.slice(0, 16), createdAt, lastUsedAt, revokedAt,
       })).reverse(),
       providesTags: (_, __, id) => tags(id),
     }),
     createApiKey: builder.mutation({
       // Hand the secret directly to the dialog. Never return the response or
       // its fetch metadata in the mutation action, including on parse errors.
-      async queryFn({ id, name, reveal }, _context, _options, request) {
+      async queryFn({ id, reveal, ...body }, _context, _options, request) {
         const { data, error } = await request({
-          url: path(id), method: "POST", body: { name }, cache: "no-store",
+          url: path(id), method: "POST", body, cache: "no-store",
         });
         const secret = data?.data?.plainKey;
         if (error || typeof secret !== "string" || !secret) {

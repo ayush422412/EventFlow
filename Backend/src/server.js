@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./config/environment.js";
 import { fork } from "node:child_process";
 
 import app from "./app.js";
