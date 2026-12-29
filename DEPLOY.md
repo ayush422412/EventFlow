@@ -13,7 +13,7 @@ The repository root contains a Render Blueprint for one free web service that ru
 
 ## Vercel
 
-Import the same repository with root directory `frontend` and framework Vite. Set RENDER_API_ORIGIN to the actual HTTPS Render API origin without /api/v1. Leave VITE_API_URL unset on Vercel so requests use /api/v1 through the dashboard domain. The API rewrite runs before the React Router fallback. Keep secrets out of Vercel and the frontend bundle.
+Import the same repository with root directory `frontend` and framework Vite. Leave `VITE_API_URL` unset so requests use `/api/v1` through the dashboard domain. The first rewrite in `frontend/vercel.json` forwards API requests to Render before the React Router fallback. Update its destination if the Render hostname changes. No `RENDER_API_ORIGIN` variable is needed. Keep secrets out of Vercel and the frontend bundle.
 
 ## Smoke test
 
