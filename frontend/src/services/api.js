@@ -1,5 +1,4 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { clearInspection } from "./inspection";
 import { clearUser } from "../features/auth/auth.slice";
 
 const request = fetchBaseQuery({
@@ -14,7 +13,6 @@ export const api = createApi({
     const result = await request(args, context, options);
     if (result.error?.status === 401 && user && context.getState().auth.user === user) {
       context.dispatch(api.util.resetApiState());
-      clearInspection();
       context.dispatch(clearUser());
     }
     return result;

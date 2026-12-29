@@ -3,8 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import { Activity, Clock3, Radio, TriangleAlert, RefreshCw, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { workspace } from "../services/workspace";
-import { inspect } from "../services/inspection";
-import { Badge, Empty, Pending, SearchBox, Select, Table, Title, Confirm } from "../components/dashboard/ui";
+import { Badge, Empty, Pending, SearchBox, Select, Table, Title } from "../components/dashboard/ui";
 import Modal from "../components/dashboard/modal.component";
 import Traffic from "../components/dashboard/Traffic";
 import Webhooks from "../components/dashboard/Webhooks";
@@ -34,7 +33,7 @@ function useActivity(){
     <Select label="Time range" value={range} set={set} options={periods}/>
     {range==="custom"&&<><input className="select" aria-label="Start" type="date" value={start} onChange={e=>a(e.target.value)}/>
       <input className="select" aria-label="End" type="date" value={end} onChange={e=>b(e.target.value)}/></>}
-    <Select label="Traffic source" value={source} set={select} options={[["","All sources"],"Test","Probe","Webhook"]}/>
+    <Select label="Traffic source" value={source} set={select} options={[["","All sources"],"Webhook"]}/>
     <Select label="Endpoint" value={endpoint} set={pick} options={[["","All endpoints"],...endpoints]}/>
     <button className="btn" title="Refresh" aria-label="Refresh activity" disabled={!id||invalid||query.isFetching} onClick={()=>query.refetch()}><RefreshCw size={15}/></button>
   </div>;
@@ -44,27 +43,25 @@ function useActivity(){
 }
 
 function RequestDetail({row,close}){
-  const {user,id}=useOutletContext();
+  const {id}=useOutletContext();
   const q=workspace.useEventDetailQuery({id,event:row.event},{skip:!row.event});
-  const detail=inspect(user._id,row._id);
-  return <Modal title={row.name||"Request details"} close={close}>
+  return <Modal title={row.name||"Delivery details"} close={close}>
     <div className="stack"><code>{row.method} {row.url||row.endpoint}</code>
     <p>{time(row.at)} · {row.durationMs} ms</p>
     <Badge tone={ok(row)?"good":"bad"}>{row.status||"No HTTP status"} · {row.outcome}</Badge>
     {row.event&&<><p>Delivery · {row._id}</p><p>Event · {row.event}</p>
       {q.data?<pre>{JSON.stringify(q.data.data,null,2)}</pre>:<Pending query={q}/>}</>}
-    {detail?Object.entries(detail).map(([k,v])=><div key={k}><h3>{k}</h3><pre>{v||"Empty"}</pre></div>):
-      <p className="muted">Full headers and bodies are available only for recent tests in the current browser session. Webhook receivers report HTTP status only.</p>}
+    <p className="muted">Delivery logs include the response status and timing. Request credentials and bodies are not stored.</p>
     <button className="btn" onClick={close}>Close</button></div>
   </Modal>;
 }
 
 function History({rows,short=false}){
   const [row,set]=useState(null);
-  return <><Table head={["Request","Source","Status","Time","Timestamp",""]} rows={(short?rows.slice(0,5):rows).map(r=>[
+  return <><Table head={["Webhook destination","Source","Result","Duration","Time",""]} rows={(short?rows.slice(0,5):rows).map(r=>[
     <div className="tools"><code className={"verb "+r.method}>{r.method}</code><div><b>{r.name||"Removed endpoint"}</b>{!short&&<p className="muted">{r.url||r.endpoint}</p>}</div></div>,
     r.source,<Badge tone={ok(r)?"good":"bad"}>{r.status||r.outcome}</Badge>,r.durationMs+" ms",time(r.at),
-    <button className="icon" title="Inspect request" aria-label="Inspect request" onClick={()=>set(r)}><ArrowUpRight size={16}/></button>
+    <button className="icon" title="Inspect delivery" aria-label="Inspect delivery" onClick={()=>set(r)}><ArrowUpRight size={16}/></button>
   ])} empty="No recorded requests for these filters."/>
     {row&&<RequestDetail row={row} close={()=>set(null)}/>}</>;
 }
@@ -84,13 +81,13 @@ export function Metrics({full=false}){
       : recent.length+" new failed requests");
   },[full,id,pending,rows,to,range]);
   const health=workspace.useHealthQuery(undefined,{pollingInterval:30000});
-  const count=rows.length,success=rows.filter(ok).length, probes=rows.filter(r=>r.source==="Probe");
+  const count=rows.length,success=rows.filter(ok).length;
   const groups=Object.groupBy(rows,r=>r.endpoint);
   const failures=Object.values(groups).filter(g=>!ok(g[0]));
-  const kpis=[["Requests",count.toLocaleString(),Activity],["Probe uptime",pct(probes.filter(ok).length,probes.length),Radio],
+  const kpis=[["Delivery attempts",count.toLocaleString(),Activity],["Delivery success",pct(success,count),Radio],
     ["Avg. response",avg(rows),Clock3],["Error rate",pct(count-success,count),TriangleAlert]];
   return <div className="stack">
-    <div className="bar"><h2>{project?.name||"Workspace"} · Traffic</h2>{id&&filters}</div>
+    <div className="bar"><h2>{project?.name||"Workspace"} · Webhook deliveries</h2>{id&&filters}</div>
     {notice&&<p role="status">{notice}</p>}
     {pending||<>
       <div className="metrics">{kpis.map(([label,value,Icon])=><div className="panel metric" key={label}>
@@ -111,24 +108,24 @@ export function Metrics({full=false}){
             {Object.entries(Object.groupBy(rows,r=>r.status||"No response")).map(([code,items])=><div key={code}>
               <div className="bar"><code>{code}</code><b>{items.length}</b></div><progress value={items.length} max={count}/></div>)}
           </section>
-          <section className="panel stack"><h2>Alerts · Latest endpoint results</h2>
+          <section className="panel stack"><h2>Recent delivery failures</h2>
             {!failures.length?<p className="muted">No failing endpoints in this view.</p>:failures.map(([r])=>
               <Link key={r.endpoint} className="bar" to={base+"/logs"}>{r.name||r.endpoint}<Badge tone="bad">{r.status||r.outcome}</Badge></Link>)}
           </section>
         </div>
-        <section className="panel"><h2>Endpoint health</h2><Table head={["Endpoint","Latest result","Requests","Avg. latency","Success"]} rows={Object.values(groups).map(g=>[
+        <section className="panel"><h2>Webhook destination health</h2><Table head={["Destination","Latest result","Attempts","Avg. latency","Success"]} rows={Object.values(groups).map(g=>[
           g[0].name||g[0].endpoint,<Badge tone={ok(g[0])?"good":"bad"}>{g[0].outcome}</Badge>,g.length,avg(g),pct(g.filter(ok).length,g.length)
         ])}/></section>
       </>}
-      <section className="panel"><div className="bar"><h2>Recent API activity</h2>{id&&<Link className="textlink" to={base+"/logs"}>View logs →</Link>}</div>
+      <section className="panel"><div className="bar"><h2>Recent webhook deliveries</h2>{id&&<Link className="textlink" to={base+"/logs"}>View logs →</Link>}</div>
         <History short rows={rows}/></section>
-      <p className="muted">Recorded tests, uptime checks and webhook attempts · Refreshes every 15 seconds. Uptime uses scheduled checks only.</p>
+      <p className="muted">Delivery attempts refresh every 15 seconds.</p>
     </>}
   </div>;
 }
 export function Observe(){
   const {id}=useOutletContext();
-  return <><Title title="Monitoring & analytics" hint="Track API performance and inspect endpoint health."/><Metrics full/>
+  return <><Title title="Monitoring" hint="Track webhook delivery health and inspect recent failures."/><Metrics full/>
     <DeliveryStats id={id}/></>;
 }
 export function Logs(){
@@ -137,7 +134,7 @@ export function Logs(){
   const [q,set]=useState(""), [method,pick]=useState(""), [status,choose]=useState("");
   const filtered=rows.filter(r=>(!method||method===r.method)&&(!status||ok(r)===(status==="Success"))&&
     [r.method,r.name,r.url,r.event,r._id,r.outcome,r.status].join(" ").toLowerCase().includes(q.toLowerCase()));
-  return <><Title title="Logs & activity" hint="Inspect requests and replay failed webhook deliveries."/>
+  return <><Title title="Delivery logs" hint="Review webhook attempts and replay failed deliveries."/>
     {filters}<div className="tools"><SearchBox value={q} set={set} placeholder="Search URLs, IDs, status…"/>
       <Select label="HTTP method" value={method} set={pick} options={[["","All methods"],"GET","POST","PUT","PATCH","DELETE"]}/>
       <Select label="Result" value={status} set={choose} options={[["","All results"],"Success","Error"]}/></div>
@@ -147,23 +144,4 @@ export function Logs(){
 export function WebhookPage(){
   const {id,project}=useOutletContext();
   return <><Title title="Webhooks" hint={project.name+" · Configure outbound event subscriptions."}/><div className="panel"><Webhooks id={id}/></div></>;
-}
-export function Team(){
-  const {id,user,project}=useOutletContext();
-  const query=workspace.useMembersQuery(id);
-  const [send,state]=workspace.useSendMutation();
-  const [remove,set]=useState(null);
-  async function change(e){
-    e?.preventDefault();
-    const form=e?.currentTarget;
-    const result=await send({method:remove?"DELETE":"POST",path:id+"/members"+(remove?"/"+remove._id:""),body:remove?undefined:{email:form.email.value}});
-    if(result.error)return toast.error(result.error.data?.message||"Could not change access");
-    form?.reset();set(null);toast.success("Access updated");
-  }
-  return <><Title title="Team & members" hint={project.name+" · Share read-only API documentation with existing EventFlow accounts."}/>
-    <form className="panel stack" onSubmit={change}><label>Member email<input name="email" required type="email" className="field" placeholder="teammate@example.com"/></label>
-      <p className="muted">Readers can see API names, versions, URLs and endpoint descriptions. They cannot access logs, keys or request examples.</p>
-      <button className="primary" disabled={state.isLoading}>Grant documentation access</button></form>
-    <section className="panel">{!query.data?<Pending query={query}/>:<Table head={["Member","Email","Role",""]} rows={[[user.name,user.email,"Owner",""],...query.data.map(m=>[m.name,m.email,"Reader",<button className="danger" onClick={()=>set(m)}>Remove</button>])]}/>}</section>
-    {remove&&<Confirm title="Remove access?" action={()=>change()} close={()=>set(null)} busy={state.isLoading}>{remove.email} will lose access to this project's documentation.</Confirm>}</>;
 }

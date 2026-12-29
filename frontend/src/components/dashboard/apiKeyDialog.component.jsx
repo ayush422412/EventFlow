@@ -4,7 +4,9 @@ import { toast } from "react-hot-toast";
 import Modal from "./modal.component";
 import { apiKeyApi } from "../../services/apiKey.api";
 
-export default function ApiKeyDialog({ project, item, close, rotate }) {
+export default function ApiKeyDialog({ project: initial, projects, switchProject, item, close: dismiss, rotate }) {
+  const [target,setTarget]=useState(initial._id);
+  const project=item ? initial : projects.find(p=>p._id===target);
   const [name, setName] = useState(item?.name || "");
   const [message, setMessage] = useState("");
   const [secret, reveal] = useState("");
@@ -12,9 +14,14 @@ export default function ApiKeyDialog({ project, item, close, rotate }) {
   const [revoke, revocation] = apiKeyApi.useRevokeApiKeyMutation();
   const busy = creation.isLoading || revocation.isLoading;
 
+  function close() {
+    dismiss();
+    if (secret && target!==initial._id) switchProject(target);
+  }
+
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !project) return;
     const id = project._id;
     if (item && !rotate) {
       const result = await revoke({ id, keyId: item.id });
@@ -51,7 +58,7 @@ export default function ApiKeyDialog({ project, item, close, rotate }) {
   if (secret) {
     return (
       <Modal key="success" title="API key created" close={close}>
-        <p className="wrap-anywhere text-sm text-slate-600">{name.trim()} · {project.name}</p>
+        <p className="wrap-anywhere text-sm text-slate-600">{name.trim()} &middot; {project?.name || target}</p>
         <p className="my-4 flex gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
           <ShieldAlert className="shrink-0" size={20} />
           This API key will only be shown once. Copy it and store it securely.
@@ -68,13 +75,20 @@ export default function ApiKeyDialog({ project, item, close, rotate }) {
   return (
     <Modal title={rotate?"Regenerate key?":item ? "Revoke API key?" : "Create API Key"} close={close} busy={busy}>
       <form className="space-y-5 wrap-anywhere text-sm" onSubmit={submit}>
-        <p className="text-slate-600">Project · <strong>{project.name}</strong></p>
+        {item ? <p>Project <strong>{initial.name}</strong></p> :
+          <label className="block font-semibold">Project
+            <select className="field" required disabled={busy} value={project?._id || ""}
+              onChange={e=>{setTarget(e.target.value);setMessage("")}}>
+              <option value="" disabled>Select a project</option>
+              {projects.map(p=><option key={p._id} value={p._id}>{p.name}</option>)}
+            </select>
+          </label>}
         {item && !rotate ? (
           <p><strong>{item.name}</strong> (<code>{item.prefix}…</code>) will immediately stop authenticating requests.
             This cannot be undone.</p>
         ) : (
           <>{rotate&&<p className="danger">The current secret will immediately stop working. Review expiry and permissions.</p>}
-          <p>Environment · {project.environment || "Production"}</p>
+          <p>Environment {project ? project.environment || "Production" : "-"}</p>
           <label className="block font-semibold">
             API key name
             <input className="field" value={name} placeholder="e.g. Production worker"

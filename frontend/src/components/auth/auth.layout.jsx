@@ -10,7 +10,7 @@ export default function AuthLayout({title,subtitle,children}){
     <div className="authgrid">
       <div className="intro"><div className="eyebrow">API DEVELOPMENT & DELIVERY</div>
         <h1>One workspace.<br/><em>Every request.</em></h1>
-        <p>Design APIs, test endpoints and follow every webhook from event to delivery.</p>
+        <p>Organize projects, send events with API keys, and track webhook deliveries.</p>
         <svg viewBox="0 0 460 174" aria-hidden="true">
           {Array.from({length:22},(_,i)=><path key={i} d={`M0 ${40+i*5} C125 ${-100+i*14},205 ${270-i*11},320 ${68+i*2} S435 ${40+i*7},460 ${5+i*6}`} fill="none" stroke="currentColor" opacity={.28+i*.022}/>)}
         </svg>

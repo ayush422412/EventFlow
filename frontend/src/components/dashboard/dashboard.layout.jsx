@@ -1,16 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useMatch } from "react-router-dom";
-import { LayoutGrid, FolderClosed, Boxes, Waypoints, KeyRound, BookOpen, FlaskConical, ChartNoAxesCombined, ScrollText, Webhook, Users, Settings2, PanelLeft, Sun, Moon, Menu, X, ChevronRight, CircleHelp, Layers3 } from "lucide-react";
+import { LayoutGrid, FolderClosed, KeyRound, ChartNoAxesCombined, ScrollText, Webhook, Settings2, PanelLeft, Sun, Moon, Menu, X, ChevronRight, Layers3 } from "lucide-react";
 import LogoutButton from "../auth/logoutButton.component";
 import { projectApi } from "../../services/project.api";
-import { workspace } from "../../services/workspace";
 import { Pending } from "./ui";
 
 const groups = [
   ["Workspace",["","Overview",LayoutGrid],["projects","Projects",FolderClosed]],
-  ["Develop",["apis","API management",Boxes],["endpoints","API endpoints",Waypoints],["api-keys","Keys & authentication",KeyRound],["docs","API documentation",BookOpen],["testing","API testing",FlaskConical]],
-  ["Observe",["monitoring","Monitoring & analytics",ChartNoAxesCombined],["logs","Logs & activity",ScrollText],["webhooks","Webhooks",Webhook]],
-  ["Organization",["team","Team & members",Users],["profile","Settings",Settings2]]
+  ["Manage",["api-keys","API keys",KeyRound],["webhooks","Webhooks",Webhook]],
+  ["Monitor",["monitoring","Monitoring",ChartNoAxesCombined],["logs","Delivery logs",ScrollText]],
+  ["Account",["profile","Settings",Settings2]]
 ];
 const links = groups.flatMap(g=>g.slice(1));
 export default function DashboardLayout({user}) {
@@ -23,23 +22,28 @@ export default function DashboardLayout({user}) {
   const title=links.find(([key])=>key===route)?.[1];
   const go=useNavigate();
   const projectsQuery=projectApi.useGetProjectsQuery();
-  const catalog=workspace.useCatalogQuery();
   const projects=projectsQuery.data || [];
   const storage="project:"+user._id;
   const [chosen,choose]=useState(localStorage.getItem(storage));
-  const selected=match?.params.id || chosen;
+  const routeId=match?.params.id;
+  const selected=routeId || chosen;
   const project=projects.find(p=>p._id===selected) || (!match && projects[0]);
   const id=project?._id;
+  useEffect(()=>{
+    if (id) localStorage.setItem(storage,id);
+  },[storage,id]);
+  useEffect(()=>{
+    if (id && id!==chosen) choose(id);
+  },[id,chosen]);
   const base="/dashboard/projects/"+id;
-  const url=key=>["","projects","profile","docs"].includes(key)?"/dashboard"+(key?"/"+key:""):id?base+"/"+key:"/dashboard/"+key;
+  const url=key=>["","projects","profile"].includes(key)?"/dashboard"+(key?"/"+key:""):id?base+"/"+key:"/dashboard/"+key;
   function switchProject(value){
     choose(value);
     localStorage.setItem(storage,value);
     if(match || needsProject) go("/dashboard/projects/"+value+(route==="projects"?"":"/"+route));
   }
-  const data=catalog.data || {apis:[],docs:[],shared:[]};
-  const context={...data, project, projects, user, id, base, catalog, projectApis:data.apis.filter(a=>a.project===id)};
-  const needsProject=!["","projects","profile","docs"].includes(route);
+  const context={switchProject, project, projects, user, id, base};
+  const needsProject=!["","projects","profile"].includes(route);
   return <div className={"shell"+(compact?" compact":"")+(open?" opened":"")}>
     {open&&<button aria-label="Dismiss menu" className="shade" onClick={()=>setOpen(false)}/>}
     <aside>
@@ -56,10 +60,9 @@ export default function DashboardLayout({user}) {
         <button className="desktop icon" title="Collapse sidebar" aria-label="Toggle sidebar" onClick={()=>{collapse(!compact);localStorage.setItem("compact",String(!compact))}}><PanelLeft size={18}/></button>
         <div className="crumb">Workspace <ChevronRight size={14}/><strong>{title}</strong></div>
         <div className="tools ml-auto">
-          {projects.length>0&&<select className="select picker" aria-label="Selected project" value={id||""} onChange={e=>switchProject(e.target.value)}>
+          {route!=="api-keys"&&projects.length>0&&<select className="select picker" aria-label="Selected project" value={id||""} onChange={e=>switchProject(e.target.value)}>
             {!id&&<option disabled value="">Select project</option>}{projects.map(p=><option value={p._id} key={p._id}>{p.name}</option>)}
           </select>}
-          <Link className="icon desktop" aria-label="Documentation" title="Documentation" to="/dashboard/docs"><CircleHelp size={18}/></Link>
           <button className="icon" title="Switch theme" aria-label="Switch theme" onClick={()=>{
             const mode=dark?"light":"dark"; document.documentElement.dataset.theme=mode; localStorage.setItem("theme",mode);theme(!dark);
           }}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>
@@ -67,7 +70,7 @@ export default function DashboardLayout({user}) {
         </div>
       </header>
       <main key={pathname+id}>
-        {!projectsQuery.data?<Pending query={projectsQuery}/>:!catalog.data && ["","projects","apis","endpoints","testing","docs","team"].includes(route)?<Pending query={catalog}/>:
+        {!projectsQuery.data?<Pending query={projectsQuery}/>:
         !id&&needsProject?<div className="panel stack"><h1>{title}</h1><p>Select or create a project to use this workspace.</p><Link className="primary" to="/dashboard/projects">Open projects</Link></div>:
         <Outlet context={context}/>}
       </main>

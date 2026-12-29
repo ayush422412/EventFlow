@@ -16,7 +16,6 @@ const projectSchema = new mongoose.Schema(
       default: ""
     },
 
-    readers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     environment: { type: String, enum: ["Production","Staging","Development"], default: "Production" },
     status: { type: String, enum: ["Active","Draft","Archived"], default: "Active" },
     owner: {

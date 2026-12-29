@@ -50,7 +50,7 @@ export default function ProjectDetails() {
             <button className="primary" onClick={() => setMode("edit")}>Edit project</button>
             <button className="rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => setMode("delete")}>Delete project</button>
           </div>
-          <Link className="btn" to="apis">Manage APIs</Link> <Link className="btn" to="webhooks">Manage webhooks</Link>
+          <Link className="btn" to="webhooks">Manage webhook destinations</Link>
           <Metrics/>
           {mode === "edit" && <ProjectForm project={project} close={close} />}
           {mode === "delete" && (

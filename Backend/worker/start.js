@@ -1,5 +1,4 @@
 import "../src/config/environment.js";
-import { checkEndpoints } from "../src/services/uptime.service.js";
 import connectDatabase from "../src/config/database.config.js";
 import mongoose from "mongoose";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -26,12 +25,7 @@ async function start() {
   const stop = () => { stopping = true; };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
-  let nextCheck = 0;
   while (!stopping) {
-    if (Date.now() >= nextCheck) {
-      nextCheck = Date.now() + 30000;
-      checkEndpoints().catch(warn);
-    }
     await expandEvents().catch(warn);
     await enqueueDue(queue).catch(warn);
     await sleep(2000);
