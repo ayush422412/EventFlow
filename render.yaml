@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: eventflow-api
+    runtime: docker
+    plan: free
+    rootDir: Backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: WEBHOOK_ENCRYPTION_KEY
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: RUN_WORKER
+        value: "true"
